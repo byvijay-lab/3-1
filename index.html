@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학원 선택 육각형 인재 평가 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .profile-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-btn {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .profile-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .chart-container {
+            position: relative;
+            margin: 2rem 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .score-display {
+            margin-top: 1rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .score-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .scale-guide {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+        }
+
+        .scale-guide h3 {
+            margin-bottom: 1rem;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .scale-items {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .scale-item {
+            text-align: center;
+            flex: 1;
+            margin: 0.2rem;
+            padding: 0.8rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: white;
+            font-weight: 500;
+        }
+
+        .scale-5 { background: #27ae60; }
+        .scale-4 { background: #2ecc71; }
+        .scale-3 { background: #f39c12; }
+        .scale-2 { background: #e67e22; }
+        .scale-1 { background: #e74c3c; }
+
+        .details-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .tab-navigation {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab-btn {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .tab-btn:hover {
+            color: #333;
+            background: #f8f9fa;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .ability-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+        }
+
+        .ability-icon {
+            font-size: 2.5rem;
+            margin-right: 1rem;
+        }
+
+        .ability-title {
+            flex: 1;
+        }
+
+        .ability-title h3 {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 0.3rem;
+        }
+
+        .ability-subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .ability-definition {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .component-card {
+            padding: 1.5rem;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #eee;
+            transition: all 0.3s ease;
+        }
+
+        .component-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .component-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .assessment-levels {
+            margin-top: 2rem;
+        }
+
+        .level-card {
+            margin-bottom: 1rem;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .level-header {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .level-5 { background: #27ae60; }
+        .level-4 { background: #2ecc71; }
+        .level-3 { background: #f39c12; }
+        .level-2 { background: #e67e22; }
+        .level-1 { background: #e74c3c; }
+
+        .level-content {
+            display: none;
+            padding: 1.5rem;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+
+        .level-content.active {
+            display: block;
+        }
+
+        .level-indicators {
+            list-style: none;
+            padding: 0;
+        }
+
+        .level-indicators li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .level-indicators li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .tab-btn {
+                flex: none;
+                min-width: auto;
+            }
+            
+            .components-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-display {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .profile-buttons {
+                justify-content: center;
+            }
+            
+            .scale-items {
+                flex-direction: column;
+            }
+            
+            .scale-item {
+                margin: 0.2rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>학원 선택 육각형 인재 평가 시스템</h1>
+        <p class="subtitle">Academy Selection Hexagonal Talent Assessment System</p>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="chart-section">
+                <div class="profile-buttons">
+                    <button class="profile-btn" onclick="setProfile('ideal')">이상적 (5점)</button>
+                    <button class="profile-btn" onclick="setProfile('advanced')">상위권 (4점)</button>
+                    <button class="profile-btn" onclick="setProfile('intermediate')">중위권 (3점)</button>
+                    <button class="profile-btn" onclick="setProfile('basic')">하위권 (2점)</button>
+                    <button class="profile-btn" onclick="setProfile('needs_improvement')">개선필요 (1점)</button>
+                    <button class="profile-btn active" onclick="setProfile('custom')">맞춤설정</button>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="hexagonChart" width="400" height="400"></canvas>
+                </div>
+
+                <div class="score-display">
+                    <div class="score-item">
+                        <div class="score-label">🔍 교육기관 분석력</div>
+                        <div class="score-value" id="score1">3/5</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">⚠️ 위험 요소 식별력</div>
+                        <div class="score-value" id="score2">3/5</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">🎯 목적 설정력</div>
+                        <div class="score-value" id="score3">3/5</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">🤝 관계 구축력</div>
+                        <div class="score-value" id="score4">3/5</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">⚖️ 상황 판단력</div>
+                        <div class="score-value" id="score5">3/5</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">💬 의사소통력</div>
+                        <div class="score-value" id="score6">3/5</div>
+                    </div>
+                </div>
+
+                <div class="scale-guide">
+                    <h3>5점 척도 가이드</h3>
+                    <div class="scale-items">
+                        <div class="scale-item scale-5">5점<br>최상위<br>0.1%</div>
+                        <div class="scale-item scale-4">4점<br>상위권<br>수준</div>
+                        <div class="scale-item scale-3">3점<br>중위권<br>수준</div>
+                        <div class="scale-item scale-2">2점<br>하위권<br>수준</div>
+                        <div class="scale-item scale-1">1점<br>개선<br>필요</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-section">
+                <div class="tab-navigation">
+                    <button class="tab-btn active" onclick="showTab(0)">🔍 교육기관 분석력</button>
+                    <button class="tab-btn" onclick="showTab(1)">⚠️ 위험 요소 식별력</button>
+                    <button class="tab-btn" onclick="showTab(2)">🎯 목적 설정력</button>
+                    <button class="tab-btn" onclick="showTab(3)">🤝 관계 구축력</button>
+                    <button class="tab-btn" onclick="showTab(4)">⚖️ 상황 판단력</button>
+                    <button class="tab-btn" onclick="showTab(5)">💬 의사소통력</button>
+                </div>
+
+                <div class="tab-content active" id="tab-0">
+                    <div class="ability-header">
+                        <div class="ability-icon">🔍</div>
+                        <div class="ability-title">
+                            <h3>교육기관 분석력</h3>
+                            <p class="ability-subtitle">Educational Institution Analysis</p>
+                        </div>
+                    </div>
+                    <div class="ability-definition">
+                        <strong>정의:</strong> 학원의 교육 철학, 시스템, 강사진을 종합적으로 분석하여 내 아이에게 적합한 교육기관을 판별하는 능력
+                    </div>
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <div class="component-title">교육 철학 파악</div>
+                            <p>학원의 교육 가치관과 방향성을 이해하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">시스템 분석</div>
+                            <p>교육 프로그램과 관리 체계를 평가하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">강사진 평가</div>
+                            <p>교사의 전문성과 교육 방식을 판단하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">환경 적합성</div>
+                            <p>물리적·심리적 환경이 아이에게 맞는지 평가하는 능력</p>
+                        </div>
+                    </div>
+                    <div class="assessment-levels">
+                        <div class="level-card">
+                            <div class="level-header level-5" onclick="toggleLevel(this)">
+                                5점 - 최상위 0.1% 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>학원 방문 전 교육 철학과 시스템을 미리 연구하고 질문 리스트를 준비함</li>
+                                    <li>강사진의 경력과 교육 방식을 다각도로 분석하여 객관적으로 평가함</li>
+                                    <li>타 학원과의 비교 분석을 통해 장단점을 명확히 파악함</li>
+                                    <li>아이의 학습 성향과 학원 시스템의 매칭도를 정확히 예측함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-4" onclick="toggleLevel(this)">
+                                4점 - 상위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>학원의 교육 방식과 시스템을 어느 정도 파악하고 분석함</li>
+                                    <li>강사진 정보를 수집하고 기본적인 평가를 진행함</li>
+                                    <li>몇 군데 학원을 비교해보고 선택 기준을 세움</li>
+                                    <li>아이 특성을 고려하여 적합성을 판단하려 노력함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-3" onclick="toggleLevel(this)">
+                                3점 - 중위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>기본적인 정보는 수집하지만 체계적인 분석은 부족함</li>
+                                    <li>상담 시 제공되는 정보에 주로 의존함</li>
+                                    <li>주변 엄마들의 추천을 중요하게 고려함</li>
+                                    <li>직감적인 판단에 의존하는 경우가 많음</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-2" onclick="toggleLevel(this)">
+                                2점 - 하위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>학원의 마케팅 문구나 외적 요소에 쉽게 현혹됨</li>
+                                    <li>체계적인 정보 수집 없이 성급하게 결정함</li>
+                                    <li>가격이나 거리 등 편의성만 고려함</li>
+                                    <li>아이의 특성과 학원의 적합성을 고려하지 않음</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-1" onclick="toggleLevel(this)">
+                                1점 - 개선 필요 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>학원 선택에 대한 기준이나 계획이 전혀 없음</li>
+                                    <li>정보 수집 능력이 부족하고 분석적 사고가 결여됨</li>
+                                    <li>충동적이고 감정적인 결정을 자주 내림</li>
+                                    <li>학원 교체를 반복하며 일관성 있는 교육 계획이 없음</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-1">
+                    <div class="ability-header">
+                        <div class="ability-icon">⚠️</div>
+                        <div class="ability-title">
+                            <h3>위험 요소 식별력</h3>
+                            <p class="ability-subtitle">Risk Factor Identification</p>
+                        </div>
+                    </div>
+                    <div class="ability-definition">
+                        <strong>정의:</strong> 아이에게 해로울 수 있는 학원의 문제점들을 사전에 포착하고, 위험 신호를 조기에 감지하는 능력
+                    </div>
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <div class="component-title">부정적 환경 감지</div>
+                            <p>폭언, 강압적 분위기 등 해로운 환경을 인식하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">과대광고 식별</div>
+                            <p>현실적이지 않은 약속이나 마케팅을 구별하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">시스템 결함 파악</div>
+                            <p>교육 시스템의 구조적 문제점을 발견하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">조기 경고 대응</div>
+                            <p>문제 징후를 빠르게 포착하고 대응하는 능력</p>
+                        </div>
+                    </div>
+                    <div class="assessment-levels">
+                        <div class="level-card">
+                            <div class="level-header level-5" onclick="toggleLevel(this)">
+                                5점 - 최상위 0.1% 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>학원의 미묘한 문제점까지 정확하게 포착하고 분석함</li>
+                                    <li>마케팅 문구의 허점과 과대포장을 즉시 간파함</li>
+                                    <li>강사진의 비전문적 행동이나 태도를 민감하게 감지함</li>
+                                    <li>아이의 변화를 통해 학원의 숨겨진 문제점을 발견함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-4" onclick="toggleLevel(this)">
+                                4점 - 상위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>명백한 문제점들은 대부분 식별하고 경계함</li>
+                                    <li>과도한 약속이나 비현실적 마케팅을 어느 정도 구별함</li>
+                                    <li>아이의 피드백을 통해 문제 상황을 파악함</li>
+                                    <li>다른 학부모들과 정보를 공유하며 위험 요소를 확인함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-3" onclick="toggleLevel(this)">
+                                3점 - 중위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>심각한 문제점은 인지하지만 미묘한 신호는 놓침</li>
+                                    <li>문제 상황에 대한 대응이 늦거나 소극적임</li>
+                                    <li>마케팅에 어느 정도 현혹되지만 의심은 함</li>
+                                    <li>아이의 변화를 관찰하지만 원인 분석이 부족함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-2" onclick="toggleLevel(this)">
+                                2점 - 하위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>명백한 문제점도 쉽게 간과하거나 정당화함</li>
+                                    <li>학원의 마케팅이나 상담에 쉽게 설득됨</li>
+                                    <li>아이의 부정적 변화를 학원과 연관시키지 못함</li>
+                                    <li>문제 상황에서도 변화를 주저하고 미룸</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-1" onclick="toggleLevel(this)">
+                                1점 - 개선 필요 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>위험 요소에 대한 기본적인 인식이 부족함</li>
+                                    <li>비판적 사고 없이 제공되는 정보를 그대로 수용함</li>
+                                    <li>아이의 변화나 신호를 전혀 감지하지 못함</li>
+                                    <li>문제가 심각해진 후에야 뒤늦게 깨달음</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-2">
+                    <div class="ability-header">
+                        <div class="ability-icon">🎯</div>
+                        <div class="ability-title">
+                            <h3>목적 설정력</h3>
+                            <p class="ability-subtitle">Goal Setting Ability</p>
+                        </div>
+                    </div>
+                    <div class="ability-definition">
+                        <strong>정의:</strong> 아이의 현재 상태와 미래 비전을 고려하여 명확하고 현실적인 교육 목표를 설정하는 능력
+                    </div>
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <div class="component-title">현실적 목표 수립</div>
+                            <p>아이의 수준에 맞는 달성 가능한 목표를 설정하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">단계별 계획</div>
+                            <p>장기 목표를 단계별로 나누어 체계적으로 접근하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">우선순위 설정</div>
+                            <p>여러 목표 중에서 중요도와 시급성을 판단하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">목표 조정</div>
+                            <p>상황 변화에 따라 목표를 유연하게 수정하는 능력</p>
+                        </div>
+                    </div>
+                    <div class="assessment-levels">
+                        <div class="level-card">
+                            <div class="level-header level-5" onclick="toggleLevel(this)">
+                                5점 - 최상위 0.1% 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>아이의 특성과 잠재력을 정확히 분석하여 맞춤형 목표를 설정함</li>
+                                    <li>단기/중기/장기 목표를 체계적으로 연결하여 로드맵을 구성함</li>
+                                    <li>우선순위를 명확히 하고 핵심 역량에 집중함</li>
+                                    <li>상황 변화에 따라 목표를 전략적으로 조정하고 최적화함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-4" onclick="toggleLevel(this)">
+                                4점 - 상위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>아이의 수준을 고려한 현실적인 목표를 대부분 설정함</li>
+                                    <li>단계적 접근법을 이해하고 어느 정도 실행함</li>
+                                    <li>우선순위 설정에 대한 기본적인 감각이 있음</li>
+                                    <li>필요시 목표를 조정할 수 있는 유연성을 보임</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-3" onclick="toggleLevel(this)">
+                                3점 - 중위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>목표 설정의 필요성은 인식하지만 구체성이 부족함</li>
+                                    <li>단기적 목표에 집중하고 장기적 관점이 제한적임</li>
+                                    <li>우선순위 설정에서 혼란을 자주 경험함</li>
+                                    <li>목표 조정에 대한 기준이 모호함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-2" onclick="toggleLevel(this)">
+                                2점 - 하위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>막연하고 비현실적인 목표를 설정하는 경우가 많음</li>
+                                    <li>아이의 현재 수준을 제대로 파악하지 못함</li>
+                                    <li>즉흥적이고 감정적인 목표 설정을 함</li>
+                                    <li>목표가 자주 바뀌고 일관성이 부족함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-1" onclick="toggleLevel(this)">
+                                1점 - 개선 필요 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>구체적인 목표 설정 능력이 전혀 없음</li>
+                                    <li>계획 없이 상황에 따라 즉흥적으로 행동함</li>
+                                    <li>아이의 특성이나 능력을 고려하지 않음</li>
+                                    <li>목표와 현실 사이의 간극을 전혀 인식하지 못함</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-3">
+                    <div class="ability-header">
+                        <div class="ability-icon">🤝</div>
+                        <div class="ability-title">
+                            <h3>관계 구축력</h3>
+                            <p class="ability-subtitle">Relationship Building</p>
+                        </div>
+                    </div>
+                    <div class="ability-definition">
+                        <strong>정의:</strong> 학원과 신뢰를 바탕으로 한 협력적 관계를 구축하고, 아이의 성장을 위한 최적의 파트너십을 형성하는 능력
+                    </div>
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <div class="component-title">신뢰 관계 형성</div>
+                            <p>학원과 상호 존중하는 관계를 구축하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">협력적 소통</div>
+                            <p>건설적이고 효과적인 의사소통을 하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">경계 설정</div>
+                            <p>적절한 거리감을 유지하며 전문성을 존중하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">관계 유지</div>
+                            <p>장기적 관점에서 관계를 지속시키는 능력</p>
+                        </div>
+                    </div>
+                    <div class="assessment-levels">
+                        <div class="level-card">
+                            <div class="level-header level-5" onclick="toggleLevel(this)">
+                                5점 - 최상위 0.1% 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>학원과 상호 이익이 되는 win-win 관계를 능숙하게 구축함</li>
+                                    <li>전문성을 존중하면서도 아이의 이익을 적절히 대변함</li>
+                                    <li>갈등 상황에서도 건설적 해결책을 모색하는 리더십을 보임</li>
+                                    <li>장기적 관점에서 관계를 전략적으로 관리하고 발전시킴</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-4" onclick="toggleLevel(this)">
+                                4점 - 상위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>대부분의 상황에서 원만한 관계를 유지함</li>
+                                    <li>적절한 수준의 소통과 피드백을 제공함</li>
+                                    <li>학원의 전문성을 인정하면서 의견을 표현함</li>
+                                    <li>감사 표현과 건설적 요구를 균형있게 함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-3" onclick="toggleLevel(this)">
+                                3점 - 중위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>기본적인 예의는 지키지만 깊은 신뢰 관계는 부족함</li>
+                                    <li>소극적 소통으로 인해 오해가 생기기도 함</li>
+                                    <li>요구와 불만 표현에서 적절한 선을 찾기 어려워함</li>
+                                    <li>관계 개선을 위한 적극적 노력이 제한적임</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-2" onclick="toggleLevel(this)">
+                                2점 - 하위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>일방적 요구나 과도한 간섭으로 관계를 악화시킴</li>
+                                    <li>감정적 대응으로 갈등을 증폭시키는 경우가 많음</li>
+                                    <li>학원의 전문성을 무시하고 자신의 방식을 강요함</li>
+                                    <li>단기적 이익만 추구하여 장기적 관계를 해침</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-1" onclick="toggleLevel(this)">
+                                1점 - 개선 필요 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>관계 구축에 대한 기본적 이해가 부족함</li>
+                                    <li>소통 능력이 부족하여 오해와 갈등이 지속됨</li>
+                                    <li>협력적 관계보다 대립적 관계를 만드는 경향</li>
+                                    <li>학원을 자주 바꾸며 안정적 관계를 형성하지 못함</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-4">
+                    <div class="ability-header">
+                        <div class="ability-icon">⚖️</div>
+                        <div class="ability-title">
+                            <h3>상황 판단력</h3>
+                            <p class="ability-subtitle">Situational Assessment</p>
+                        </div>
+                    </div>
+                    <div class="ability-definition">
+                        <strong>정의:</strong> 아이의 학습 상황과 환경을 객관적으로 분석하고, 적절한 시점에 올바른 결정을 내리는 능력
+                    </div>
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <div class="component-title">객관적 분석</div>
+                            <p>감정에 치우치지 않고 현실을 정확히 파악하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">타이밍 감각</div>
+                            <p>적절한 시점에 결정하고 행동하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">다각적 관점</div>
+                            <p>여러 측면에서 상황을 고려하고 종합적으로 판단하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">결과 예측</div>
+                            <p>선택에 따른 결과를 미리 예상하고 대비하는 능력</p>
+                        </div>
+                    </div>
+                    <div class="assessment-levels">
+                        <div class="level-card">
+                            <div class="level-header level-5" onclick="toggleLevel(this)">
+                                5점 - 최상위 0.1% 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>복잡한 상황에서도 핵심 요소를 정확히 파악하고 분석함</li>
+                                    <li>최적의 타이밍을 판단하여 전략적 결정을 내림</li>
+                                    <li>다양한 이해관계자의 관점을 고려한 균형잡힌 판단을 함</li>
+                                    <li>장기적 영향까지 고려하여 신중하고 현명한 선택을 함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-4" onclick="toggleLevel(this)">
+                                4점 - 상위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>대부분의 상황을 객관적으로 분석하고 평가함</li>
+                                    <li>적절한 시점을 어느 정도 파악하여 결정함</li>
+                                    <li>여러 관점을 고려하려 노력하고 합리적 판단을 함</li>
+                                    <li>결과를 어느 정도 예측하고 대비책을 마련함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-3" onclick="toggleLevel(this)">
+                                3점 - 중위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>기본적인 상황 파악은 하지만 깊이 있는 분석은 부족함</li>
+                                    <li>타이밍 판단에서 실수를 하거나 기회를 놓치는 경우가 있음</li>
+                                    <li>주관적 관점에 치우쳐 편향된 판단을 하기도 함</li>
+                                    <li>단기적 결과에만 집중하고 장기적 영향을 간과함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-2" onclick="toggleLevel(this)">
+                                2점 - 하위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>감정적 반응이 앞서 객관적 판단이 어려움</li>
+                                    <li>성급한 결정이나 과도한 미루기로 적절한 타이밍을 놓침</li>
+                                    <li>자신의 관점에만 매몰되어 다른 시각을 고려하지 않음</li>
+                                    <li>결과에 대한 예측 없이 충동적 선택을 자주 함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-1" onclick="toggleLevel(this)">
+                                1점 - 개선 필요 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>상황 판단 능력이 현저히 부족하고 잘못된 결정을 반복함</li>
+                                    <li>감정에 휘둘려 논리적 사고가 전혀 작동하지 않음</li>
+                                    <li>타인의 조언을 무시하고 독단적으로 행동함</li>
+                                    <li>결과에 대한 책임감 없이 즉흥적으로 선택함</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-5">
+                    <div class="ability-header">
+                        <div class="ability-icon">💬</div>
+                        <div class="ability-title">
+                            <h3>의사소통력</h3>
+                            <p class="ability-subtitle">Communication Skills</p>
+                        </div>
+                    </div>
+                    <div class="ability-definition">
+                        <strong>정의:</strong> 학원과 효과적으로 소통하고, 아이의 상태를 정확히 전달하며, 건설적인 피드백을 주고받는 능력
+                    </div>
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <div class="component-title">명확한 전달</div>
+                            <p>의도와 목적을 정확하고 명확하게 전달하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">적극적 경청</div>
+                            <p>상대방의 말을 주의깊게 듣고 이해하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">건설적 피드백</div>
+                            <p>도움이 되는 방향으로 의견을 제시하고 받아들이는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">갈등 해결</div>
+                            <p>의견 차이나 문제 상황을 원만하게 해결하는 능력</p>
+                        </div>
+                    </div>
+                    <div class="assessment-levels">
+                        <div class="level-card">
+                            <div class="level-header level-5" onclick="toggleLevel(this)">
+                                5점 - 최상위 0.1% 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>상황에 맞는 적절한 언어와 톤으로 효과적인 소통을 함</li>
+                                    <li>상대방의 입장을 이해하고 공감하는 고도의 경청 능력을 보임</li>
+                                    <li>건설적이고 구체적인 피드백으로 상호 발전을 이끌어냄</li>
+                                    <li>갈등 상황에서도 냉정하고 지혜로운 해결책을 제시함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-4" onclick="toggleLevel(this)">
+                                4점 - 상위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>대부분의 상황에서 명확하고 적절한 의사소통을 함</li>
+                                    <li>상대방의 말을 잘 듣고 이해하려 노력함</li>
+                                    <li>필요한 피드백을 적절한 방식으로 전달함</li>
+                                    <li>갈등 상황에서 감정을 조절하고 해결책을 모색함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-3" onclick="toggleLevel(this)">
+                                3점 - 중위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>기본적인 의사소통은 하지만 때로 오해가 발생함</li>
+                                    <li>경청하려 하지만 자신의 의견 표현에 더 집중함</li>
+                                    <li>피드백을 주고받지만 효과성이 제한적임</li>
+                                    <li>갈등 상황에서 다소 감정적으로 반응하기도 함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-2" onclick="toggleLevel(this)">
+                                2점 - 하위권 수준 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>일방적이고 감정적인 소통으로 오해를 자주 만듦</li>
+                                    <li>상대방의 말을 제대로 듣지 않고 자신의 주장만 함</li>
+                                    <li>비판적이고 부정적인 피드백만 하는 경향이 있음</li>
+                                    <li>갈등 상황에서 회피하거나 감정적으로 폭발함</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="level-card">
+                            <div class="level-header level-1" onclick="toggleLevel(this)">
+                                1점 - 개선 필요 <span>▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>소통 능력이 현저히 부족하여 관계가 지속적으로 악화됨</li>
+                                    <li>경청 능력이 전혀 없고 자기중심적 대화만 함</li>
+                                    <li>건설적 피드백 개념이 없고 비난과 원망만 함</li>
+                                    <li>갈등을 해결할 능력이 없어 관계를 포기하거나 파괴함</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 글로벌 변수
+        let currentScores = [3, 3, 3, 3, 3, 3]; // 초기값 중위권
+        let canvas, ctx;
+        const abilities = [
+            { name: '교육기관 분석력', icon: '🔍', color: '#e74c3c' },
+            { name: '위험 요소 식별력', icon: '⚠️', color: '#f39c12' },
+            { name: '목적 설정력', icon: '🎯', color: '#f1c40f' },
+            { name: '관계 구축력', icon: '🤝', color: '#2ecc71' },
+            { name: '상황 판단력', icon: '⚖️', color: '#3498db' },
+            { name: '의사소통력', icon: '💬', color: '#9b59b6' }
+        ];
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            canvas = document.getElementById('hexagonChart');
+            ctx = canvas.getContext('2d');
+            drawChart();
+            updateScoreDisplay();
+        });
+
+        // 프로필 설정
+        function setProfile(profile) {
+            // 모든 버튼에서 active 클래스 제거
+            document.querySelectorAll('.profile-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 클릭된 버튼에 active 클래스 추가
+            event.target.classList.add('active');
+            
+            switch(profile) {
+                case 'ideal':
+                    currentScores = [5, 5, 5, 5, 5, 5];
+                    break;
+                case 'advanced':
+                    currentScores = [4, 4, 4, 4, 4, 4];
+                    break;
+                case 'intermediate':
+                    currentScores = [3, 3, 3, 3, 3, 3];
+                    break;
+                case 'basic':
+                    currentScores = [2, 2, 2, 2, 2, 2];
+                    break;
+                case 'needs_improvement':
+                    currentScores = [1, 1, 1, 1, 1, 1];
+                    break;
+                case 'custom':
+                    // 맞춤설정은 현재 점수 유지
+                    break;
+            }
+            drawChart();
+            updateScoreDisplay();
+        }
+
+        // 차트 그리기
+        function drawChart() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const maxRadius = 150;
+            
+            // 배경 격자 그리기
+            for (let i = 1; i <= 5; i++) {
+                const radius = (maxRadius / 5) * i;
+                drawHexagon(centerX, centerY, radius, '#e0e0e0', false);
+            }
+            
+            // 축 그리기
+            for (let i = 0; i < 6; i++) {
+                const point = getHexagonPoint(centerX, centerY, maxRadius, i);
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(point.x, point.y);
+                ctx.strokeStyle = '#ccc';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                
+                // 능력명 표시
+                const labelDistance = maxRadius + 30;
+                const labelPoint = getHexagonPoint(centerX, centerY, labelDistance, i);
+                ctx.fillStyle = '#333';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(abilities[i].icon, labelPoint.x, labelPoint.y - 5);
+                ctx.font = '10px Arial';
+                ctx.fillText(abilities[i].name, labelPoint.x, labelPoint.y + 10);
+            }
+            
+            // 데이터 영역 그리기
+            const dataPoints = [];
+            for (let i = 0; i < 6; i++) {
+                const value = currentScores[i] / 5; // 0-1로 정규화
+                const radius = maxRadius * value;
+                dataPoints.push(getHexagonPoint(centerX, centerY, radius, i));
+            }
+            
+            // 영역 채우기
+            ctx.beginPath();
+            ctx.moveTo(dataPoints[0].x, dataPoints[0].y);
+            for (let i = 1; i < dataPoints.length; i++) {
+                ctx.lineTo(dataPoints[i].x, dataPoints[i].y);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(102, 126, 234, 0.3)';
+            ctx.fill();
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 데이터 포인트 그리기
+            dataPoints.forEach((point, index) => {
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 5, 0, 2 * Math.PI);
+                ctx.fillStyle = abilities[index].color;
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+        }
+
+        // 육각형 포인트 계산
+        function getHexagonPoint(centerX, centerY, radius, index) {
+            const angle = (Math.PI / 3) * index - Math.PI / 2;
+            return {
+                x: centerX + Math.cos(angle) * radius,
+                y: centerY + Math.sin(angle) * radius
+            };
+        }
+
+        // 육각형 그리기
+        function drawHexagon(centerX, centerY, radius, color, fill = false) {
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const point = getHexagonPoint(centerX, centerY, radius, i);
+                if (i === 0) {
+                    ctx.moveTo(point.x, point.y);
+                } else {
+                    ctx.lineTo(point.x, point.y);
+                }
+            }
+            ctx.closePath();
+            
+            if (fill) {
+                ctx.fillStyle = color;
+                ctx.fill();
+            } else {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+        }
+
+        // 점수 표시 업데이트
+        function updateScoreDisplay() {
+            for (let i = 0; i < 6; i++) {
+                document.getElementById(`score${i + 1}`).textContent = `${currentScores[i]}/5`;
+            }
+        }
+
+        // 탭 전환
+        function showTab(index) {
+            // 모든 탭 비활성화
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // 선택된 탭 활성화
+            document.querySelectorAll('.tab-btn')[index].classList.add('active');
+            document.getElementById(`tab-${index}`).classList.add('active');
+        }
+
+        // 레벨 아코디언 토글
+        function toggleLevel(header) {
+            const content = header.nextElementSibling;
+            const arrow = header.querySelector('span');
+            
+            if (content.classList.contains('active')) {
+                content.classList.remove('active');
+                arrow.textContent = '▼';
+            } else {
+                // 같은 탭 내의 다른 레벨들 닫기
+                const tabContent = header.closest('.tab-content');
+                tabContent.querySelectorAll('.level-content').forEach(c => c.classList.remove('active'));
+                tabContent.querySelectorAll('.level-header span').forEach(s => s.textContent = '▼');
+                
+                content.classList.add('active');
+                arrow.textContent = '▲';
+            }
+        }
+
+        // 차트 클릭 이벤트 (맞춤설정용)
+        canvas.addEventListener('click', function(event) {
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const maxRadius = 150;
+            
+            // 클릭된 위치가 어느 능력 영역인지 판단
+            for (let i = 0; i < 6; i++) {
+                const angle = (Math.PI / 3) * i - Math.PI / 2;
+                const nextAngle = (Math.PI / 3) * (i + 1) - Math.PI / 2;
+                
+                // 클릭 위치의 각도 계산
+                const clickAngle = Math.atan2(y - centerY, x - centerX);
+                let normalizedAngle = clickAngle;
+                if (normalizedAngle < 0) normalizedAngle += 2 * Math.PI;
+                
+                let startAngle = angle;
+                let endAngle = nextAngle;
+                if (startAngle < 0) startAngle += 2 * Math.PI;
+                if (endAngle < 0) endAngle += 2 * Math.PI;
+                
+                // 각도 범위 체크 (특별 처리 필요)
+                let inRange = false;
+                if (startAngle > endAngle) {
+                    // 0도를 가로지르는 경우
+                    inRange = (normalizedAngle >= startAngle) || (normalizedAngle <= endAngle);
+                } else {
+                    inRange = (normalizedAngle >= startAngle) && (normalizedAngle <= endAngle);
+                }
+                
+                if (inRange) {
+                    // 중심에서 클릭 위치까지의 거리 계산
+                    const distance = Math.sqrt((x - centerX) * (x - centerX) + (y - centerY) * (y - centerY));
+                    const score = Math.max(1, Math.min(5, Math.round((distance / maxRadius) * 5)));
+                    
+                    currentScores[i] = score;
+                    
+                    // 맞춤설정 모드로 전환
+                    document.querySelectorAll('.profile-btn').forEach(btn => btn.classList.remove('active'));
+                    document.querySelector('.profile-btn[onclick*="custom"]').classList.add('active');
+                    
+                    drawChart();
+                    updateScoreDisplay();
+                    break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
